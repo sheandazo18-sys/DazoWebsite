@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPC Ravens | Pride . Spirit . Excellence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #1B5E20;
+            --raven-green: #4CAF50;
+            --highlight: #81C784;
+            --white: #FFFFFF;
+            --black: #0D0D0D;
+            --surface: #111111;
+            --surface-2: #181818;
+            --border: rgba(255,255,255,0.07);
+            --gray-text: #999;
+            --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Barlow', sans-serif; background-color: var(--black); color: var(--white); overflow-x: hidden; cursor: default; }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.4;
+        }
+
+        nav {
+            background: rgba(8,8,8,0.97);
+            padding: 0 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            height: 68px;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-left { display: flex; align-items: center; gap: 16px; }
+        .logo img { height: 42px; cursor: pointer; transition: var(--transition); filter: drop-shadow(0 0 8px rgba(76,175,80,0.2)); }
+        .logo img:hover { filter: drop-shadow(0 0 14px rgba(76,175,80,0.6)); }
+        .site-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 3px; color: var(--white); cursor: pointer; }
+        .site-name span { color: var(--raven-green); }
+        nav ul { display: flex; list-style: none; gap: 0; align-items: center; }
+        nav ul li a { color: var(--gray-text); text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; padding: 8px 18px; border-radius: 3px; transition: var(--transition); cursor: pointer; display: block; position: relative; }
+        nav ul li a::after { content: ''; position: absolute; bottom: 2px; left: 18px; right: 18px; height: 2px; background: var(--raven-green); transform: scaleX(0); transition: transform 0.3s ease; }
+        nav ul li a:hover { color: var(--white); }
+        nav ul li a:hover::after { transform: scaleX(1); }
+        nav ul li a.active { color: var(--white); }
+        nav ul li a.active::after { transform: scaleX(1); }
+
+        .nav-search { display: flex; align-items: center; gap: 10px; position: relative; }
+
+        .search-bar {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 7px 14px;
+            color: var(--white);
+            font-family: 'Barlow', sans-serif;
+            font-size: 0.82rem;
+            width: 180px;
+            transition: var(--transition);
+        }
+        .search-bar:focus { outline: none; border-color: var(--raven-green); width: 220px; background: rgba(76,175,80,0.05); }
+        .search-bar::placeholder { color: #555; }
+
+        /* ── SEARCH DROPDOWN ── */
+        .search-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 320px;
+            background: #161616;
+            border: 1px solid rgba(76,175,80,0.2);
+            border-radius: 6px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+            z-index: 3000;
+            overflow: hidden;
+        }
+        .search-dropdown.show { display: block; animation: fadeUp 0.2s ease forwards; }
+
+        .search-drop-header {
+            padding: 10px 16px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--raven-green);
+            border-bottom: 1px solid var(--border);
+            background: #111;
+        }
+
+        .search-drop-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            cursor: pointer;
+            transition: background 0.15s;
+            border-bottom: 1px solid var(--border);
+        }
+        .search-drop-item:last-child { border-bottom: none; }
+        .search-drop-item:hover { background: rgba(76,175,80,0.07); }
+
+        .drop-icon { font-size: 1.1rem; width: 26px; text-align: center; }
+        .drop-text { flex: 1; }
+        .drop-name { font-family: 'Barlow', sans-serif; font-weight: 600; font-size: 0.88rem; color: var(--white); }
+        .drop-sub { font-family: 'Barlow Condensed', sans-serif; font-size: 0.68rem; letter-spacing: 1px; text-transform: uppercase; color: #555; margin-top: 1px; }
+        .drop-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 0.62rem; letter-spacing: 1px; text-transform: uppercase; color: var(--black); background: var(--raven-green); padding: 2px 7px; border-radius: 2px; white-space: nowrap; }
+        .drop-tag.page-tag { background: #444; color: #ccc; }
+        .drop-tag.team-tag { background: var(--raven-green); color: var(--black); }
+        .drop-tag.player-tag { background: #1B5E20; color: #81C784; }
+
+        .search-no-results { padding: 20px 16px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: #444; }
+
+        /* ── PAGES ── */
+        .page { display: none; min-height: 100vh; animation: fadeUp 0.45s ease forwards; }
+        .page.active { display: block; }
+        #home-page.active { display: flex; }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        #home-page { flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 100vh; position: relative; overflow: hidden; background: var(--black); }
+        .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 110%, rgba(27,94,32,0.35) 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 20% 20%, rgba(76,175,80,0.06) 0%, transparent 60%); pointer-events: none; }
+        .hero-lines { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+        .hero-lines::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--raven-green), transparent); opacity: 0.4; }
+        .hero-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+        .big-logo { width: 100%; max-width: 480px; filter: drop-shadow(0 0 40px rgba(76,175,80,0.25)); animation: logoFloat 6s ease-in-out infinite; }
+        @keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .motto { font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; letter-spacing: 8px; text-transform: uppercase; font-weight: 600; color: var(--gray-text); margin-top: 24px; margin-bottom: 40px; }
+        .motto span { color: var(--raven-green); }
+        .hero-stats { display: flex; gap: 60px; margin-top: 10px; }
+        .stat { text-align: center; }
+        .stat-number { font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; color: var(--raven-green); line-height: 1; }
+        .stat-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: #555; margin-top: 4px; }
+        .hero-scroll { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0.4; animation: bounce 2s infinite; }
+        .hero-scroll span { font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase; }
+        .scroll-arrow { font-size: 1.2rem; }
+        @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(6px); } }
+
+        .page-inner { padding: 110px 8% 80px; }
+        .section-header { margin-bottom: 50px; }
+        .section-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; letter-spacing: 4px; text-transform: uppercase; color: var(--raven-green); margin-bottom: 10px; display: block; }
+        h2 { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; letter-spacing: 2px; color: var(--white); line-height: 1; position: relative; }
+        h2 .accent { color: var(--raven-green); }
+        .section-divider { width: 60px; height: 3px; background: var(--raven-green); margin-top: 16px; border-radius: 2px; }
+
+        .about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; margin-bottom: 70px; }
+        .about-text h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--highlight); letter-spacing: 1px; margin-bottom: 18px; text-transform: uppercase; }
+        .about-text p { font-size: 1rem; line-height: 1.85; color: #aaa; margin-bottom: 18px; font-weight: 300; }
+        .about-image-block { position: relative; }
+        .about-image-block img { width: 100%; border-radius: 4px; object-fit: cover; height: 340px; filter: brightness(0.85) saturate(0.8); border: 1px solid var(--border); }
+        .about-image-block::before { content: ''; position: absolute; top: -10px; left: -10px; right: 10px; bottom: 10px; border: 2px solid rgba(76,175,80,0.2); border-radius: 4px; pointer-events: none; z-index: -1; }
+
+        .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .value-card { background: var(--surface); padding: 36px 28px; text-align: left; transition: var(--transition); position: relative; overflow: hidden; }
+        .value-card::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--raven-green); transform: scaleX(0); transition: transform 0.4s ease; transform-origin: left; }
+        .value-card:hover { background: #1d1d1d; }
+        .value-card:hover::before { transform: scaleX(1); }
+        .value-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+        .value-card h4 { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 2px; color: var(--white); margin-bottom: 10px; }
+        .value-card p { font-size: 0.9rem; color: #777; line-height: 1.7; font-weight: 300; }
+
+        .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+        .team-card { background: var(--surface); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); transition: var(--transition); cursor: pointer; position: relative; }
+        .team-card:hover { border-color: rgba(76,175,80,0.4); transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(76,175,80,0.05); }
+        .team-img-wrap { position: relative; overflow: hidden; }
+        .team-card img { width: 100%; height: 240px; object-fit: cover; transition: 0.6s ease; filter: saturate(0.7); }
+        .team-card:hover img { transform: scale(1.06); filter: saturate(1); }
+        .team-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%); }
+        .team-sport-tag { position: absolute; top: 14px; right: 14px; background: var(--raven-green); color: var(--black); font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; }
+        .team-card-content { padding: 22px 24px; border-top: 1px solid var(--border); }
+        .team-card-content h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 2px; color: var(--white); margin-bottom: 6px; }
+        .team-card-content p { font-size: 0.88rem; color: #666; font-weight: 300; }
+        .team-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+        .team-coach { font-size: 0.78rem; color: var(--highlight); font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+        .team-view-btn { font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--raven-green); text-decoration: none; border: 1px solid rgba(76,175,80,0.3); padding: 5px 12px; border-radius: 2px; transition: var(--transition); }
+        .team-view-btn:hover { background: var(--raven-green); color: var(--black); }
+
+        /* ── ROSTER MODAL ── */
+        .roster-modal { display: none; position: fixed; inset: 0; background: rgba(5,5,5,0.85); backdrop-filter: blur(8px); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+        .roster-modal.active { display: flex; animation: modalFadeIn 0.3s ease forwards; }
+        @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .roster-card { background: #121212; border: 1px solid var(--border); width: 100%; max-width: 500px; border-radius: 8px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,0.8); animation: cardPop 0.3s cubic-bezier(0.4,0,0.2,1) forwards; transform: scale(0.95); }
+        @keyframes cardPop { to { transform: scale(1); } }
+        .roster-header { background: #161616; padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .roster-header h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 2px; color: var(--white); }
+        .roster-header h3 span { color: var(--raven-green); }
+        .roster-close { background: none; border: none; color: #555; font-size: 1.5rem; cursor: pointer; transition: var(--transition); line-height: 1; }
+        .roster-close:hover { color: var(--white); }
+        .roster-body { padding: 24px; max-height: 60vh; overflow-y: auto; }
+        .roster-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+        .roster-item { display: flex; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); padding: 12px 16px; border-radius: 4px; transition: var(--transition); }
+        .roster-item:hover { background: rgba(76,175,80,0.04); border-color: rgba(76,175,80,0.2); }
+        .roster-num { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; color: var(--raven-green); width: 40px; }
+        .roster-name { font-family: 'Barlow', sans-serif; font-weight: 600; font-size: 1rem; letter-spacing: 0.5px; color: var(--white); }
+
+        /* ── GALLERY ── */
+        .gallery-filters { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .filter-btn { font-family: 'Barlow Condensed', sans-serif; font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; color: #666; background: none; border: 1px solid #333; padding: 7px 18px; border-radius: 2px; cursor: pointer; transition: var(--transition); }
+        .filter-btn:hover, .filter-btn.active { color: var(--black); background: var(--raven-green); border-color: var(--raven-green); }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+        .gallery-item { position: relative; overflow: hidden; border-radius: 4px; cursor: pointer; aspect-ratio: 1/1; background: var(--surface); border: 1px solid var(--border); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s ease; filter: saturate(0.6) brightness(0.85); }
+        .gallery-item:hover img { transform: scale(1.08); filter: saturate(1) brightness(0.6); }
+        .gallery-item-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: var(--transition); background: rgba(27,94,32,0.15); }
+        .gallery-item:hover .gallery-item-overlay { opacity: 1; }
+        .gallery-icon { font-size: 1.8rem; color: white; opacity: 0.9; }
+
+        /* ── LIGHTBOX ── */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.96);
+            z-index: 4000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(6px);
+            animation: modalFadeIn 0.25s ease forwards;
+        }
+        #lightbox.active { display: flex; }
+
+        #lightbox img {
+            max-width: 88%;
+            max-height: 82vh;
+            border: 1px solid rgba(76,175,80,0.25);
+            border-radius: 4px;
+            box-shadow: 0 0 80px rgba(0,0,0,0.8), 0 0 30px rgba(76,175,80,0.05);
+            animation: cardPop 0.25s ease forwards;
+            transform: scale(0.95);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2.2rem;
+            color: #555;
+            cursor: pointer;
+            transition: var(--transition);
+            line-height: 1;
+            background: none;
+            border: none;
+        }
+        .lightbox-close:hover { color: var(--white); }
+
+        .lightbox-caption {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #555;
+        }
+
+        /* ── FOOTER ── */
+        footer { background: #080808; padding: 50px 8%; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+        .footer-brand { display: flex; align-items: center; gap: 12px; }
+        .footer-brand img { height: 36px; opacity: 0.7; }
+        .footer-brand-text { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 3px; color: #444; }
+        .footer-motto { font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; letter-spacing: 4px; text-transform: uppercase; color: #333; }
+        .footer-copy { font-size: 0.78rem; color: #333; text-align: right; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--black); }
+        ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+
+        @media (max-width: 900px) {
+            .about-layout { grid-template-columns: 1fr; }
+            .values-grid { grid-template-columns: 1fr; gap: 1px; }
+            .hero-stats { gap: 30px; }
+            h2 { font-size: 2.6rem; }
+            nav ul li a { padding: 8px 10px; }
+            .search-bar { width: 130px; }
+        }
+        @media (max-width: 640px) {
+            .hero-stats { gap: 20px; }
+            .stat-number { font-size: 2rem; }
+            footer { flex-direction: column; text-align: center; }
+            .footer-copy { text-align: center; }
+            .site-name { display: none; }
+            .nav-search { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-left">
+            <div class="logo">
+                <img src="img/spclogo-removebg-preview (2).png" alt="SPC Ravens Logo" onclick="showPage('home-page')">
+            </div>
+            <span class="site-name" onclick="showPage('home-page')">SPC <span>Ravens</span></span>
+        </div>
+        <ul>
+            <li><a onclick="showPage('home-page')" id="link-home" class="nav-link active">Home</a></li>
+            <li><a onclick="showPage('about-page')" id="link-about" class="nav-link">About</a></li>
+            <li><a onclick="showPage('teams-page')" id="link-teams" class="nav-link">Teams</a></li>
+            <li><a onclick="showPage('gallery-page')" id="link-gallery" class="nav-link">Gallery</a></li>
+        </ul>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <a href="CRUD%20RAVENS/index.php"
+               style="font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:3px;border:1px solid var(--raven-green);color:var(--raven-green);text-decoration:none;transition:var(--transition);"
+               onmouseover="this.style.background='var(--raven-green)';this.style.color='var(--black)'"
+               onmouseout="this.style.background='';this.style.color='var(--raven-green)'">
+                ⚙️ DASHBOARD
+            </a>
+            <div class="nav-search">
+                <input type="search" class="search-bar" id="searchBar" placeholder="Search athletes, teams..." autocomplete="off">
+                <div class="search-dropdown" id="searchDropdown"></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div id="home-page" class="page active">
+        <div class="hero-bg"></div>
+        <div class="hero-lines"></div>
+        <div class="hero-content">
+            <img src="img/SPC_RAVENS-removebg-preview (1).png" alt="SPC Ravens" class="big-logo">
+            <p class="motto">Pride <span>·</span> Spirit <span>·</span> Excellence</p>
+            <div class="hero-stats">
+                <div class="stat"><div class="stat-number">12+</div><div class="stat-label">Sports Teams</div></div>
+                <div class="stat"><div class="stat-number">200+</div><div class="stat-label">Athletes</div></div>
+                <div class="stat"><div class="stat-number">50+</div><div class="stat-label">Championships</div></div>
+            </div>
+        </div>
+        <div class="hero-scroll"><span>Scroll</span><span class="scroll-arrow">↓</span></div>
+    </div>
+
+    <!-- ABOUT PAGE -->
+    <div id="about-page" class="page">
+        <div class="page-inner">
+            <div class="section-header">
+                <span class="section-tag">San Pablo Colleges</span>
+                <h2>About SPC <span class="accent">Ravens</span></h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="about-layout">
+                <div class="about-text">
+                    <h3>Home of Champions. Legacy of Excellence.</h3>
+                    <p>The SPC Ravens Sports Team is the official athletic powerhouse of San Pablo Colleges, embodying the spirit of dedication, teamwork, and excellence in sports. Competing in prestigious leagues and tournaments, the Ravens have built a legacy of resilience and victory.</p>
+                    <p>With a strong commitment to athletic and academic excellence, our student-athletes train to push their limits, guided by top-tier coaches and a supportive sports community. From the roaring basketball courts to the dynamic volleyball matches, the SPC Ravens continue to elevate the game.</p>
+                    <p>Every athlete carries the Raven spirit — a relentless drive to compete, to improve, and to represent San Pablo Colleges with honor at every level of competition.</p>
+                </div>
+                <div class="about-image-block">
+                    <img src="img/spcmensbballpic.jpg" alt="SPC Ravens Team">
+                </div>
+            </div>
+            <div class="values-grid">
+                <div class="value-card"><span class="value-icon">🏆</span><h4>Excellence</h4><p>We strive for the highest standards in every game and every classroom — performance that speaks beyond the scoreboard.</p></div>
+                <div class="value-card"><span class="value-icon">🤝</span><h4>Teamwork</h4><p>Unity is our greatest strength. We win together, we learn together, and we rise as one Raven family.</p></div>
+                <div class="value-card"><span class="value-icon">🔥</span><h4>Spirit</h4><p>The Raven heart never quits. Fueled by passion and school pride, we face every challenge head on.</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEAMS PAGE -->
+    <div id="teams-page" class="page">
+        <div class="page-inner">
+            <div class="section-header">
+                <span class="section-tag">Varsity Programs</span>
+                <h2>Our <span class="accent">Teams</span></h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="teams-grid">
+                <div class="team-card">
+                    <div class="team-img-wrap">
+                        <img src="img/spcmensbballpic.jpg" alt="Basketball">
+                        <div class="team-overlay"></div>
+                        <span class="team-sport-tag">Basketball</span>
+                    </div>
+                    <div class="team-card-content">
+                        <h3>Raven Basketball</h3>
+                        <p>Legacy of dominance on the court. Competing with precision and heart every season.</p>
+                        <div class="team-card-footer">
+                            <span class="team-coach">Head Coach: TBA</span>
+                            <a class="team-view-btn" onclick="showRoster('Basketball')">View Roster</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-img-wrap">
+                        <img src="img/spcmensvolleyball.jpg" alt="Volleyball">
+                        <div class="team-overlay"></div>
+                        <span class="team-sport-tag">Volleyball</span>
+                    </div>
+                    <div class="team-card-content">
+                        <h3>Raven Volleyball</h3>
+                        <p>Power and teamwork at the net. Spiking their way to regional glory.</p>
+                        <div class="team-card-footer">
+                            <span class="team-coach">Head Coach: TBA</span>
+                            <a class="team-view-btn" onclick="showRoster('Volleyball')">View Roster</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-img-wrap">
+                        <img src="img/taekwondo team.jpg" alt="Taekwondo">
+                        <div class="team-overlay"></div>
+                        <span class="team-sport-tag">Taekwondo</span>
+                    </div>
+                    <div class="team-card-content">
+                        <h3>Raven Taekwondo</h3>
+                        <p>Discipline, technique, and championship medals. Precision in every kick.</p>
+                        <div class="team-card-footer">
+                            <span class="team-coach">Head Coach: TBA</span>
+                            <a class="team-view-btn" onclick="showRoster('Taekwondo')">View Roster</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-img-wrap">
+                        <img src="img/spc-womens.jpg" alt="Women's Team">
+                        <div class="team-overlay"></div>
+                        <span class="team-sport-tag">Women's</span>
+                    </div>
+                    <div class="team-card-content">
+                        <h3>Women's Team</h3>
+                        <p>Strength, grace, and determination. The women of SPC competing at the highest level.</p>
+                        <div class="team-card-footer">
+                            <span class="team-coach">Head Coach: TBA</span>
+                            <a class="team-view-btn" onclick="showRoster('Women\'s Team')">View Roster</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GALLERY PAGE -->
+    <div id="gallery-page" class="page">
+        <div class="page-inner">
+            <div class="section-header">
+                <span class="section-tag">Moments</span>
+                <h2>Gallery</h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="gallery-filters">
+                <button class="filter-btn active">All</button>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item" onclick="openLightbox(this)">
+                    <img src="img/spcmensbballpic.jpg" alt="Basketball Team">
+                    <div class="gallery-item-overlay"><span class="gallery-icon">🔍</span></div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox(this)">
+                    <img src="img/spcmensvolleyball.jpg" alt="Volleyball Team">
+                    <div class="gallery-item-overlay"><span class="gallery-icon">🔍</span></div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox(this)">
+                    <img src="img/taekwondo team.jpg" alt="Taekwondo Team">
+                    <div class="gallery-item-overlay"><span class="gallery-icon">🔍</span></div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox(this)">
+                    <img src="img/spc-womens.jpg" alt="Women's Team">
+                    <div class="gallery-item-overlay"><span class="gallery-icon">🔍</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ROSTER MODAL -->
+    <div id="rosterModal" class="roster-modal" onclick="closeRoster(event)">
+        <div class="roster-card" onclick="event.stopPropagation()">
+            <div class="roster-header">
+                <h3 id="modalSportTitle">Team <span>Roster</span></h3>
+                <button class="roster-close" onclick="closeRoster(null)">&times;</button>
+            </div>
+            <div class="roster-body">
+                <ul class="roster-list" id="modalPlayerList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div id="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+        <img id="lightboxImg" src="" alt="">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+
+    <footer>
+        <div class="footer-brand">
+            <img src="img/spclogo-removebg-preview (2).png" alt="SPC Logo">
+            <span class="footer-brand-text">SPC RAVENS</span>
+        </div>
+        <p class="footer-motto">PRIDE . SPIRIT . EXCELLENCE</p>
+        <p class="footer-copy">&copy; 2026 San Pablo Colleges. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // ── PAGE NAV ──
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const page = document.getElementById(pageId);
+            if (page) page.classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            const link = document.getElementById('link-' + pageId.replace('-page', ''));
+            if (link) link.classList.add('active');
+            window.scrollTo(0, 0);
+            closeSearchDropdown();
+        }
+
+        // ── ROSTER ──
+        const rosters = {
+            'Basketball': ['J. Smith', 'M. Jordan', 'L. James', 'K. Bryant', 'S. Curry'],
+            'Volleyball': ['A. Valdez', 'J. Maraguinot', 'M. Reyes', 'K. Santiago', 'D. Lazaro'],
+            'Taekwondo': ['J. Morrison', 'C. Norris', 'J. Chan', 'B. Lee'],
+            "Women's Team": ['S. Williams', 'C. Gauff', 'N. Osaka', 'I. Swiatek']
+        };
+
+        function showRoster(sport) {
+            document.getElementById('modalSportTitle').innerHTML = `${sport} <span>Roster</span>`;
+            const list = document.getElementById('modalPlayerList');
+            list.innerHTML = '';
+            (rosters[sport] || []).forEach((player, i) => {
+                const li = document.createElement('li');
+                li.className = 'roster-item';
+                li.innerHTML = `<span class="roster-num">#${String(i+1).padStart(2,'0')}</span><span class="roster-name">${player}</span>`;
+                list.appendChild(li);
+            });
+            document.getElementById('rosterModal').classList.add('active');
+        }
+
+        function closeRoster(e) {
+            document.getElementById('rosterModal').classList.remove('active');
+        }
+
+        // ── LIGHTBOX ──
+        function openLightbox(item) {
+            const img = item.querySelector('img');
+            document.getElementById('lightboxImg').src = img.src;
+            document.getElementById('lightboxCaption').textContent = img.alt;
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+                closeRoster(null);
+                closeSearchDropdown();
+            }
+        });
+
+        // ── SEARCH ──
+        const searchIndex = [
+            { type: 'page',   icon: '🏠', name: 'Home',             sub: 'Page',            pageId: 'home-page' },
+            { type: 'page',   icon: '📖', name: 'About',            sub: 'Page',            pageId: 'about-page' },
+            { type: 'page',   icon: '🏅', name: 'Teams',            sub: 'Page',            pageId: 'teams-page' },
+            { type: 'page',   icon: '🖼️', name: 'Gallery',          sub: 'Page',            pageId: 'gallery-page' },
+            { type: 'page',   icon: '⚙️', name: 'Dashboard',        sub: 'Admin Panel',     url: 'CRUD%20RAVENS/index.php' },
+            { type: 'page',   icon: '🎓', name: 'Students',         sub: 'Admin Records',   url: 'CRUD%20RAVENS/manage.php' },
+            { type: 'team',   icon: '🏀', name: 'Raven Basketball', sub: 'Basketball Team', pageId: 'teams-page', roster: 'Basketball' },
+            { type: 'team',   icon: '🏐', name: 'Raven Volleyball', sub: 'Volleyball Team', pageId: 'teams-page', roster: 'Volleyball' },
+            { type: 'team',   icon: '🥋', name: 'Raven Taekwondo',  sub: 'Taekwondo Team',  pageId: 'teams-page', roster: 'Taekwondo' },
+            { type: 'team',   icon: '👟', name: "Women's Team",     sub: "Women's Sports",  pageId: 'teams-page', roster: "Women's Team" },
+            { type: 'player', icon: '🏀', name: 'J. Smith',         sub: 'Basketball', pageId: 'teams-page', roster: 'Basketball' },
+            { type: 'player', icon: '🏀', name: 'M. Jordan',        sub: 'Basketball', pageId: 'teams-page', roster: 'Basketball' },
+            { type: 'player', icon: '🏀', name: 'L. James',         sub: 'Basketball', pageId: 'teams-page', roster: 'Basketball' },
+            { type: 'player', icon: '🏀', name: 'K. Bryant',        sub: 'Basketball', pageId: 'teams-page', roster: 'Basketball' },
+            { type: 'player', icon: '🏀', name: 'S. Curry',         sub: 'Basketball', pageId: 'teams-page', roster: 'Basketball' },
+            { type: 'player', icon: '🏐', name: 'A. Valdez',        sub: 'Volleyball', pageId: 'teams-page', roster: 'Volleyball' },
+            { type: 'player', icon: '🏐', name: 'J. Maraguinot',    sub: 'Volleyball', pageId: 'teams-page', roster: 'Volleyball' },
+            { type: 'player', icon: '🏐', name: 'M. Reyes',         sub: 'Volleyball', pageId: 'teams-page', roster: 'Volleyball' },
+            { type: 'player', icon: '🏐', name: 'K. Santiago',      sub: 'Volleyball', pageId: 'teams-page', roster: 'Volleyball' },
+            { type: 'player', icon: '🏐', name: 'D. Lazaro',        sub: 'Volleyball', pageId: 'teams-page', roster: 'Volleyball' },
+            { type: 'player', icon: '🥋', name: 'J. Morrison',      sub: 'Taekwondo',  pageId: 'teams-page', roster: 'Taekwondo' },
+            { type: 'player', icon: '🥋', name: 'C. Norris',        sub: 'Taekwondo',  pageId: 'teams-page', roster: 'Taekwondo' },
+            { type: 'player', icon: '🥋', name: 'J. Chan',          sub: 'Taekwondo',  pageId: 'teams-page', roster: 'Taekwondo' },
+            { type: 'player', icon: '🥋', name: 'B. Lee',           sub: 'Taekwondo',  pageId: 'teams-page', roster: 'Taekwondo' },
+            { type: 'player', icon: '👟', name: 'S. Williams',      sub: "Women's Team", pageId: 'teams-page', roster: "Women's Team" },
+            { type: 'player', icon: '👟', name: 'C. Gauff',         sub: "Women's Team", pageId: 'teams-page', roster: "Women's Team" },
+            { type: 'player', icon: '👟', name: 'N. Osaka',         sub: "Women's Team", pageId: 'teams-page', roster: "Women's Team" },
+            { type: 'player', icon: '👟', name: 'I. Swiatek',       sub: "Women's Team", pageId: 'teams-page', roster: "Women's Team" },
+        ];
+
+        const searchBar = document.getElementById('searchBar');
+        const searchDropdown = document.getElementById('searchDropdown');
+
+        searchBar.addEventListener('input', function() {
+            const q = this.value.trim().toLowerCase();
+            if (!q) { closeSearchDropdown(); return; }
+
+            const matches = searchIndex.filter(item =>
+                item.name.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q)
+            ).slice(0, 8);
+
+            searchDropdown.innerHTML = '';
+
+            if (!matches.length) {
+                searchDropdown.innerHTML = `<div class="search-no-results">Walang nahanap para sa "${this.value}"</div>`;
+                searchDropdown.classList.add('show');
+                return;
+            }
+
+            const hdr = document.createElement('div');
+            hdr.className = 'search-drop-header';
+            hdr.textContent = `${matches.length} resulta`;
+            searchDropdown.appendChild(hdr);
+
+            matches.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'search-drop-item';
+                const tagClass = item.type + '-tag';
+                div.innerHTML = `
+                    <span class="drop-icon">${item.icon}</span>
+                    <div class="drop-text">
+                        <div class="drop-name">${highlight(item.name, q)}</div>
+                        <div class="drop-sub">${item.sub}</div>
+                    </div>
+                    <span class="drop-tag ${tagClass}">${item.type}</span>
+                `;
+                div.addEventListener('click', () => {
+                    searchBar.value = '';
+                    closeSearchDropdown();
+                    if (item.url) {
+                        window.location.href = item.url;
+                    } else {
+                        showPage(item.pageId);
+                        if (item.roster) setTimeout(() => showRoster(item.roster), 350);
+                    }
+                });
+                searchDropdown.appendChild(div);
+            });
+
+            searchDropdown.classList.add('show');
+        });
+
+        function highlight(text, q) {
+            return text.replace(new RegExp(`(${q})`, 'gi'), '<span style="color:var(--raven-green);font-weight:700;">$1</span>');
+        }
+
+        function closeSearchDropdown() {
+            searchDropdown.classList.remove('show');
+            searchDropdown.innerHTML = '';
+        }
+
+        searchBar.addEventListener('keydown', e => { if (e.key === 'Escape') closeSearchDropdown(); });
+        document.addEventListener('click', e => { if (!e.target.closest('.nav-search')) closeSearchDropdown(); });
+    </script>
+</body>
+</html>
